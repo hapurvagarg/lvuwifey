@@ -7,17 +7,36 @@ const overlay = document.querySelector('.overlay');
 // Ensure the button is relative to start
 noBtn.style.position = 'relative';
 
+let currentTx = 0;
+let currentTy = 0;
+
 const moveBtnAway = () => {
-    // Generate a random translation for the button to "run away"
-    // Keep it bound based on screen size so it stays visible on mobile
-    const maxX = Math.min(300, window.innerWidth / 3);
-    const maxY = Math.min(300, window.innerHeight / 3);
+    // Determine the safe bounds for the button to stay absolutely on screen
+    const rect = noBtn.getBoundingClientRect();
     
-    // Random direction and distance
-    const randomX = (Math.random() - 0.5) * maxX * 2; 
-    const randomY = (Math.random() - 0.5) * maxY * 2;
+    // original resting position of the button (without current transform)
+    const origLocX = rect.left - currentTx;
+    const origLocY = rect.top - currentTy;
     
-    noBtn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+    // We want the button's left/top to always be within these min/max safe zones
+    const padding = 20;
+    const safeMinX = padding;
+    const safeMaxX = window.innerWidth - rect.width - padding;
+    const safeMinY = padding;
+    const safeMaxY = window.innerHeight - rect.height - padding;
+    
+    // Check if safeMaxX < safeMinX (e.g. somehow button is huge). Avoid error.
+    if (safeMaxX < safeMinX || safeMaxY < safeMinY) return;
+
+    // Pick a completely new, safe position on screen
+    const newLeft = safeMinX + Math.random() * (safeMaxX - safeMinX);
+    const newTop = safeMinY + Math.random() * (safeMaxY - safeMinY);
+    
+    // Calculate what translation values get us to the new safe position
+    currentTx = newLeft - origLocX;
+    currentTy = newTop - origLocY;
+    
+    noBtn.style.transform = `translate(${currentTx}px, ${currentTy}px)`;
 };
 
 // Just running away on hover is safest and won't disappear
@@ -42,8 +61,8 @@ yesBtn.addEventListener('click', () => {
 
         document.querySelector('.ca-bg').style.width = '100%';
         document.querySelector('.eng-bg').style.width = '0%';
-        overlay.style.background = 'rgba(0, 0, 0, 0.4)';
-        overlay.style.backdropFilter = 'blur(4px)';
+        overlay.style.background = 'rgba(0, 0, 0, 0.6)';
+        overlay.style.backdropFilter = 'blur(6px)';
         
     }, 500);
 });
