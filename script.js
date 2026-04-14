@@ -9,9 +9,9 @@ noBtn.style.position = 'relative';
 
 const moveBtnAway = () => {
     // Generate a random translation for the button to "run away"
-    // Keep it bound but random enough
-    const maxX = 300;
-    const maxY = 300;
+    // Keep it bound based on screen size so it stays visible on mobile
+    const maxX = Math.min(300, window.innerWidth / 3);
+    const maxY = Math.min(300, window.innerHeight / 3);
     
     // Random direction and distance
     const randomX = (Math.random() - 0.5) * maxX * 2; 
